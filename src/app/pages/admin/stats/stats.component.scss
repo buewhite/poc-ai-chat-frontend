@@ -1,0 +1,20 @@
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.stat-label {
+  color: var(--app-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--app-text);
+}
+.stat-sub {
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}

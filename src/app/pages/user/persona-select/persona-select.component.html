@@ -1,0 +1,81 @@
+<div class="user-page">
+  <!-- Top bar -->
+  <div class="user-topbar">
+    <div class="container d-flex align-items-center justify-content-between py-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-chat-dots-fill text-primary fs-4"></i>
+        <span class="fw-semibold">AI Persona Chat</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        @if (usage(); as u) {
+          <span class="badge bg-light text-dark">
+            <i class="bi bi-bolt-fill me-1 text-warning"></i>
+            ใช้ไป {{ u.used }} / {{ u.limit }} ครั้ง
+          </span>
+        }
+        @if (isAdmin) {
+          <a routerLink="/admin" class="btn btn-sm btn-outline-primary d-none d-sm-inline">
+            <i class="bi bi-gear-fill me-1"></i>Admin
+          </a>
+        }
+        @if (currentUser()?.photoURL) {
+          <img [src]="currentUser()?.photoURL" alt="" class="rounded-circle" width="32" height="32" />
+        }
+        <button class="btn btn-sm btn-outline-secondary" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+    <h1 class="h3 mb-1">เลือก AI Persona</h1>
+    <p class="text-muted-app mb-4">
+      สวัสดี <span class="fw-semibold">{{ currentUser()?.displayName }}</span> — เลือก persona ที่อยากคุยด้วยเพื่อเริ่มต้นแชท
+    </p>
+
+    @if (loading()) {
+      <div class="row g-3">
+        @for (i of [1,2,3]; track i) {
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="app-card placeholder-glow" style="height: 180px;">
+              <div class="placeholder col-6 mb-2"></div>
+              <div class="placeholder col-12 mb-2"></div>
+              <div class="placeholder col-10"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (personas().length === 0) {
+      <div class="app-card text-center">
+        <i class="bi bi-people fs-1 text-muted-app"></i>
+        <p class="text-muted-app mb-0">ยังไม่มี Persona ที่เปิดให้ใช้งาน — กรุณาติดต่อ admin</p>
+      </div>
+    } @else {
+      <div class="row g-3">
+        @for (p of personas(); track p.id) {
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="app-card persona-card h-100">
+              <div class="persona-icon">
+                <i class="bi bi-person-circle"></i>
+              </div>
+              <h2 class="h5 mb-1">{{ p.name }}</h2>
+              <code class="small text-muted-app mb-2 d-block">{{ p.id }}</code>
+              <p class="text-muted-app flex-grow-1 mb-3">{{ p.detail }}</p>
+              <button class="btn btn-app-primary w-100"
+                      (click)="startChat(p)"
+                      [disabled]="creatingFor() === p.id">
+                @if (creatingFor() === p.id) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                } @else {
+                  <i class="bi bi-chat-fill me-1"></i>
+                }
+                เริ่มแชท
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="chat-page">
+  <header class="chat-header">
+    <button class="btn btn-link p-0 me-2" (click)="back()">
+      <i class="bi bi-arrow-left fs-4"></i>
+    </button>
+    <div class="flex-grow-1 text-truncate">
+      <div class="fw-semibold text-truncate">{{ persona()?.name || 'AI Persona' }}</div>
+      <div class="small text-muted-app text-truncate"><code>{{ personaId }}</code></div>
+    </div>
+    @if (remainingQuota() !== null) {
+      <span class="badge bg-light text-dark">
+        เหลือ {{ remainingQuota() }} ครั้งวันนี้
+      </span>
+    }
+  </header>
+
+  <div class="chat-body" #messageContainer>
+    @if (loading()) {
+      <div class="text-center text-muted-app py-5">กำลังโหลด...</div>
+    } @else if (messages().length === 0) {
+      <div class="text-center text-muted-app py-5">
+        <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
+        เริ่มแชทกับ {{ persona()?.name }} ได้เลย
+      </div>
+    } @else {
+      @for (m of messages(); track $index) {
+        <div [class.text-end]="m.role === 'user'">
+          <div class="chat-bubble" [class.user]="m.role === 'user'" [class.assistant]="m.role === 'assistant'">
+            {{ m.content }}
+          </div>
+        </div>
+      }
+    }
+    @if (sending()) {
+      <div class="chat-bubble assistant typing">
+        <span></span><span></span><span></span>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger m-2 mb-0 small">{{ errorMessage() }}</div>
+  }
+
+  <footer class="chat-footer">
+    <textarea
+      class="form-control"
+      rows="1"
+      placeholder="พิมพ์ข้อความ... (Enter ส่ง, Shift+Enter ขึ้นบรรทัดใหม่)"
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      (keydown)="onKeydown($event)"
+      [disabled]="sending() || (remainingQuota() ?? 1) <= 0"></textarea>
+    <button class="btn btn-app-primary" (click)="send()"
+            [disabled]="!draft().trim() || sending() || (remainingQuota() ?? 1) <= 0">
+      <i class="bi bi-send-fill"></i>
+    </button>
+  </footer>
+</div>

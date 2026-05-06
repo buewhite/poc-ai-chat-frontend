@@ -1,0 +1,119 @@
+<div class="container-fluid p-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h2 class="h4 mb-1">จัดการ AI Persona</h2>
+      <p class="text-muted-app mb-0">สร้าง/แก้ไข AI Persona ที่จะให้ user เลือกใช้</p>
+    </div>
+    <button class="btn btn-app-primary" (click)="openCreate()">
+      <i class="bi bi-plus-lg me-1"></i>สร้าง Persona ใหม่
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="app-card">กำลังโหลด...</div>
+  } @else if (personas().length === 0) {
+    <div class="app-card text-center">
+      <i class="bi bi-people fs-1 text-muted-app"></i>
+      <p class="text-muted-app mb-0">ยังไม่มี persona — กดปุ่ม "สร้าง Persona ใหม่" เพื่อเริ่มต้น</p>
+    </div>
+  } @else {
+    <div class="app-card p-0">
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead>
+            <tr>
+              <th style="width: 18%">ID</th>
+              <th style="width: 22%">ชื่อ</th>
+              <th>รายละเอียด</th>
+              <th class="text-center" style="width: 10%">User เห็น</th>
+              <th style="width: 12%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of personas(); track p.id) {
+              <tr>
+                <td><code>{{ p.id }}</code></td>
+                <td class="fw-semibold">{{ p.name }}</td>
+                <td class="text-muted-app text-truncate" style="max-width: 320px;">{{ p.detail }}</td>
+                <td class="text-center">
+                  @if (p.userEnableFlag === 'Y') {
+                    <span class="badge bg-success">Y</span>
+                  } @else {
+                    <span class="badge bg-secondary">N</span>
+                  }
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-secondary me-1" (click)="openEdit(p)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="delete(p)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Modal -->
+  @if (modalOpen()) {
+    <div class="modal-backdrop-app" (click)="closeModal()"></div>
+    <div class="modal-app app-card" role="dialog">
+      <h3 class="h5 mb-3">{{ editing() ? 'แก้ไข Persona' : 'สร้าง Persona ใหม่' }}</h3>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="mb-3">
+          <label class="form-label">Persona ID <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="id"
+                 placeholder="ตัวอักษรอังกฤษเท่านั้น เช่น financialAdvisor" />
+          <div class="form-text">รับเฉพาะ A-Z, a-z, 0-9, _ (ขึ้นต้นด้วยตัวอักษร) ความยาว 2-50 ตัวอักษร</div>
+          @if (form.controls.id.touched && form.controls.id.invalid) {
+            <div class="text-danger small">รูปแบบ ID ไม่ถูกต้อง</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">ชื่อ Persona <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="name"
+                 placeholder="เช่น ที่ปรึกษาการเงิน" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">รายละเอียด Persona <span class="text-danger">*</span></label>
+          <textarea class="form-control" rows="5" formControlName="detail"
+                    placeholder="อธิบาย persona — บทบาท ทักษะ น้ำเสียง ขอบเขต ฯลฯ"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">User Enable Flag</label>
+          <div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" formControlName="userEnableFlag" value="Y" id="flagY" />
+              <label class="form-check-label" for="flagY">Y (User เห็น)</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" formControlName="userEnableFlag" value="N" id="flagN" />
+              <label class="form-check-label" for="flagN">N (ปิดการใช้งาน)</label>
+            </div>
+          </div>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger">{{ errorMessage() }}</div>
+        }
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-light" (click)="closeModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-app-primary"
+                  [disabled]="form.invalid || saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            บันทึก
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

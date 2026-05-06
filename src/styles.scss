@@ -1,0 +1,69 @@
+/* Global styles - POC AI Persona Chat */
+
+:root {
+  --app-font-family: 'Sarabun', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  --app-bg: #f6f7fb;
+  --app-card: #ffffff;
+  --app-primary: #4f46e5;
+  --app-primary-hover: #4338ca;
+  --app-text: #1f2937;
+  --app-muted: #6b7280;
+  --app-border: #e5e7eb;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--app-font-family);
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-size: 15px;
+}
+
+.btn-app-primary {
+  background: var(--app-primary);
+  color: #fff;
+  border: none;
+  &:hover { background: var(--app-primary-hover); color: #fff; }
+}
+
+.app-card {
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.text-muted-app { color: var(--app-muted); }
+
+/* Hide scrollbar but allow scroll */
+.scroll-y { overflow-y: auto; }
+
+/* Chat bubble */
+.chat-bubble {
+  max-width: 80%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  margin-bottom: 0.5rem;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.chat-bubble.user {
+  background: var(--app-primary);
+  color: #fff;
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.assistant {
+  background: #fff;
+  border: 1px solid var(--app-border);
+  margin-right: auto;
+  border-bottom-left-radius: 4px;
+}
+
+@media (max-width: 576px) {
+  .chat-bubble { max-width: 92%; }
+}

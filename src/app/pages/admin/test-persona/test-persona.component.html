@@ -1,0 +1,43 @@
+<div class="container-fluid p-0">
+  <h2 class="h4 mb-1">ทดสอบ AI Persona</h2>
+  <p class="text-muted-app mb-4">ส่งข้อความทดสอบไปยัง persona ที่ admin setup ไว้ (ไม่นับ rate limit)</p>
+
+  <div class="app-card">
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">เลือก Persona</label>
+        <select class="form-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+          @for (p of personas(); track p.id) {
+            <option [value]="p.id">{{ p.name }} ({{ p.id }})</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Prompt</label>
+      <textarea class="form-control" rows="4" [ngModel]="prompt()"
+                (ngModelChange)="prompt.set($event)"
+                placeholder="ใส่ข้อความที่ต้องการทดสอบ"></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end mb-3">
+      <button class="btn btn-app-primary" (click)="run()"
+              [disabled]="running() || !selectedId() || !prompt().trim()">
+        @if (running()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        ส่งทดสอบ
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+
+    @if (reply() !== null) {
+      <div class="border-top pt-3">
+        <h3 class="h6 fw-semibold">คำตอบจาก Persona</h3>
+        <div class="chat-bubble assistant" style="max-width: 100%;">{{ reply() }}</div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="container-fluid p-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h4 mb-1">สถิติการใช้งาน</h2>
+      <p class="text-muted-app mb-0">ภาพรวม user, Claude API และ persona</p>
+    </div>
+    <button class="btn btn-outline-secondary" (click)="refresh()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="app-card stat-card">
+        <div class="stat-label">User ทั้งหมด</div>
+        <div class="stat-value">{{ userStats()?.totalUsers ?? '—' }}</div>
+        <div class="stat-sub">
+          Admin {{ userStats()?.totalAdmins ?? 0 }} •
+          General {{ userStats()?.totalGeneral ?? 0 }}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="app-card stat-card">
+        <div class="stat-label">Claude API Requests</div>
+        <div class="stat-value">{{ totalApiRequests() | number }}</div>
+        <div class="stat-sub">รวมทุกเดือน</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="app-card stat-card">
+        <div class="stat-label">Estimated Cost</div>
+        <div class="stat-value">$ {{ totalApiCost() | number:'1.2-2' }}</div>
+        <div class="stat-sub">USD (ประมาณการ)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API monthly -->
+  <div class="app-card mb-4 p-0">
+    <div class="px-3 py-2 border-bottom fw-semibold">Claude API ต่อเดือน</div>
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>เดือน</th>
+            <th class="text-end">Requests</th>
+            <th class="text-end">Input Tokens</th>
+            <th class="text-end">Output Tokens</th>
+            <th class="text-end">Cost (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of apiStats(); track row.month) {
+            <tr>
+              <td>{{ row.month }}</td>
+              <td class="text-end">{{ row.totalRequests | number }}</td>
+              <td class="text-end">{{ row.totalInputTokens | number }}</td>
+              <td class="text-end">{{ row.totalOutputTokens | number }}</td>
+              <td class="text-end">{{ row.estimatedCostUsd | number:'1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center text-muted-app">ยังไม่มีข้อมูล</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Per persona -->
+  <div class="app-card p-0">
+    <div class="px-3 py-2 border-bottom fw-semibold">การใช้งานของ Persona แต่ละตัว</div>
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Persona</th>
+            <th class="text-end">จำนวน Message</th>
+            <th>ใช้งานล่าสุด</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of personaStats(); track row.personaId) {
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ row.personaName }}</div>
+                <code class="small text-muted-app">{{ row.personaId }}</code>
+              </td>
+              <td class="text-end fw-semibold">{{ row.totalMessages | number }}</td>
+              <td class="text-muted-app">{{ row.lastMessageAt || '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="text-center text-muted-app">ยังไม่มี persona</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
